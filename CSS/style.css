@@ -3,7 +3,8 @@
 html,body{ height:100%; }
 html{
   scroll-behavior:smooth;
-  scroll-padding-top:80px; /* offset ispod sticky headera */
+  /* offset ispod sticky headera – vezano za var */
+  scroll-padding-top: var(--header-h);
 }
 html.no-scroll, body.no-scroll { overflow: hidden; }
 
@@ -18,6 +19,10 @@ html.no-scroll, body.no-scroll { overflow: hidden; }
   --radius:18px;
   --shadow:0 10px 30px rgba(0,0,0,.35);
   --maxw:1100px;
+
+  /* header i panel */
+  --header-h: 90px;            /* ✅ jedinstvena istina o visini headera */
+  --nav-w: min(92vw, 380px);
 
   /* animacija */
   --reveal-dur:.45s;
@@ -40,6 +45,7 @@ a:hover{ text-decoration:none; }
 .site-header{
   position:fixed;
   top:0; left:0; right:0;
+  height: var(--header-h);         /* ✅ koristi var umesto fiksnih 90px */
   z-index:3000;
   background:#000000e6;
   backdrop-filter: blur(6px);
@@ -47,59 +53,117 @@ a:hover{ text-decoration:none; }
 }
 .header-inner{
   margin-inline:auto; max-width:var(--maxw);
+  height:100%;
   display:flex; align-items:center; justify-content:space-between;
-  padding:14px 18px;
-}
-.logo{
-  font-family:"Playfair Display", serif;
-  font-weight:700; letter-spacing:.5px;
-  color:#fff; font-size:1.2rem;
+  gap:18px;
+  padding:0 18px;
 }
 
-/* Hamburger */
-.hamburger{ display:block; background:none; border:0; padding:8px; cursor:pointer; }
+/* LOGO kao slika */
+.logo{
+  display:block;
+  height: calc(var(--header-h) - 10px);   /* ✅ prilagodjeno headeru */
+  width:auto;
+  object-fit:contain;
+  -webkit-user-drag:none;
+  user-select:none;
+}
+/* po želji mrvicu manji na manjim ekranima */
+@media (max-width:600px){
+  .logo{ height: calc(var(--header-h) - 14px); }
+}
+
+/* ============ Hamburger ============ */
+#hamburger{ position: relative; z-index: 4000; } /* ✅ iznad svega što bi moglo da ga prekrije */
+
+.hamburger{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:6px;
+  background:none;
+  border:0;
+  padding:8px;
+  cursor:pointer;
+  width:40px;
+  height:32px;
+}
+
 .hamburger span{
-  display:block; width:26px; height:2px; background:#fff; margin:6px 0;
+  width:100%;
+  height:3px;              /* deblje linije */
+  background:#fff;
+  border-radius:4px;
   transition:transform .25s ease, opacity .25s ease;
 }
 
-/* NAV panel (otvara se klikom) */
+/* X animacija */
+.hamburger.active span:nth-child(1){
+  transform: translateY(9px) rotate(45deg);
+}
+.hamburger.active span:nth-child(2){
+  opacity:0;
+}
+.hamburger.active span:nth-child(3){
+  transform: translateY(-9px) rotate(-45deg);
+}
+
+
+/* ============ NAV PANEL (uvek panel, desna strana) ============ */
 .nav{
   position:fixed;
-  top:70px; left:12px; right:12px;
-  display:none;
+  top: var(--header-h);           /* ✅ prati var */
+  right: 0;
+  width: var(--nav-w);
+  max-height: calc(100vh - var(--header-h));
+  overflow:auto;
+
+  display:flex;
   flex-direction:column; gap:10px;
-  padding:14px;
+  padding:16px;
   background:#0a0d12;
-  border:1px solid var(--line);
-  border-radius:14px;
+  border-left:1px solid var(--line);
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+  border-top-left-radius:14px;
+  border-bottom-left-radius:14px;
   z-index:2100;
+
+  /* skrivanje/animacija */
+  opacity:0; visibility:hidden; pointer-events:none;
+  transform: translateX(12px);
+  transition: opacity .25s ease, visibility .25s ease, transform .25s ease;
 }
+.nav.show{
+  opacity:1; visibility:visible; pointer-events:auto;
+  transform: translateX(0);
+}
+
 .nav a{
   color:var(--text);
-  padding:10px 8px;
+  padding:10px 10px;
   background:#0f141b;
   border:1px solid var(--line);
   border-radius:10px;
   font-weight:500;
 }
 .nav a:hover{ color:var(--gold); }
-.nav.show{ display:flex; }
 
-@media(min-width:1024px){
-  .nav{ left:auto; right:18px; width:360px; }
-}
-
-/* Dinamički overlay (JS ga ubacuje) */
+/* ============ Lokalni overlay uz panel (nije preko cele stranice) ============ */
 .nav-overlay{
-  position:fixed; inset:0;
-  background:rgba(0,0,0,.45);
+  position:fixed;
+  top: var(--header-h);
+  right: var(--nav-w);        /* levo od panela */
+  width: 36px;                /* samo uska zona senke */
+  height: calc(100vh - var(--header-h));
+  background: linear-gradient(90deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 100%);
+  border-left: 1px solid transparent;
   opacity:0; visibility:hidden; pointer-events:none;
   transition:opacity .25s ease, visibility .25s ease;
-  z-index:1500;
+  z-index:2000;
 }
 .nav-overlay.show{
-  opacity:1; visibility:visible; pointer-events:auto;
+  opacity:1; visibility:visible; pointer-events:auto; /* ✅ overlay hvata klik */
 }
 
 /* ============ Hero ============ */
@@ -109,7 +173,7 @@ a:hover{ text-decoration:none; }
     radial-gradient(60% 60% at 80% 10%, rgba(210,180,140,.18) 0%, transparent 60%),
     radial-gradient(50% 50% at 15% 80%, rgba(210,180,140,.14) 0%, transparent 60%),
     linear-gradient(180deg,#0b0c10 0%, #0f1116 100%);
-  padding:80px 18px;
+  padding: calc(var(--header-h) + 10px) 18px 80px; /* gornji padding uvažava header */
 }
 .hero-content{ max-width:840px; margin-inline:auto; margin-top:20px;}
 .hero h1{
@@ -123,6 +187,29 @@ a:hover{ text-decoration:none; }
   display:grid; gap:6px; text-align:center; max-width:650px;
 }
 .hero-values li::before{ content:"• "; color:var(--gold); }
+.btn {
+  display: inline-block;
+  padding: 12px 28px;
+  background: black;
+  color: burlywood;
+  font-family: "Poppins", sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  border: 1px solid burlywood;
+  border-radius: 50px;
+  text-decoration: none;
+  letter-spacing: 0.5px;
+  transition: 0.3s ease;
+}
+
+.btn:hover {
+  background: burlywood;
+  color: black;
+  border-color: burlywood;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(222, 184, 135, 0.35);
+}
+
 
 /* ============ Page & Cards ============ */
 .page{ max-width:var(--maxw); margin:22px auto 60px; padding:0 18px; }
@@ -285,7 +372,10 @@ a:hover{ text-decoration:none; }
 }
 
 /* ============ Footer ============ */
-.footer{ text-align:center; color:var(--muted); padding: 22px 18px 40px; }
+.site-footer{
+  padding:24px 18px; border-top:1px solid var(--line);
+  background:#050609; color:var(--muted); text-align:center;
+}
 
 /* ============ Reveal animacija ============ */
 .reveal{
@@ -298,6 +388,15 @@ a:hover{ text-decoration:none; }
              opacity var(--reveal-dur) var(--reveal-ease);
 }
 
+/* Pristupačnost + reduced motion (opciono preporučeno) */
+.nav a:focus-visible{
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce){
+  .reveal{ opacity:1; transform:none; transition:none; }
+}
+
 /* ============ Print (opciono) ============ */
 @media print{
   @page{ size:A4; margin:0; }
@@ -307,3 +406,10 @@ a:hover{ text-decoration:none; }
   .card{ box-shadow:none; background:#fff; border-color:#e5e5e5; }
 }
 
+/* ============ Scroll-freeze (umesto overflow:hidden) ============ */
+/* koristi ga JS kada je meni otvoren – drži stranicu “zamrznutu” bez skoka */
+.no-scroll-fixed {
+  position: fixed;
+  width: 100%;
+  z-index: 1; /* .site-header je i dalje iznad (z-index:3000) */
+}
